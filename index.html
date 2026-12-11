@@ -2,37 +2,229 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#0f1320">
     <title>إعلان المكافأة</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <script src="https://sad.adsgram.ai/js/sad.min.js"></script>
     <style>
+        :root {
+            --bg: var(--tg-theme-bg-color, #0f1320);
+            --card: var(--tg-theme-secondary-bg-color, #171c2b);
+            --text: var(--tg-theme-text-color, #f5f7ff);
+            --muted: var(--tg-theme-hint-color, #9aa4bd);
+            --accent: #6c8cff;
+            --accent-2: #8f6cff;
+            --success: #35d07f;
+            --warning: #ffb454;
+            --danger: #ff6b6b;
+            --line: rgba(255, 255, 255, 0.09);
+        }
+
+        * { box-sizing: border-box; }
+
+        html, body { height: 100%; }
+
         body {
             margin: 0;
+            min-height: 100vh;
             display: flex;
-            justify-content: center;
             align-items: center;
-            height: 100vh;
-            background-color: #121212;
-            color: #fff;
-            font-family: sans-serif;
+            justify-content: center;
+            padding: 24px 18px calc(24px + env(safe-area-inset-bottom));
+            color: var(--text);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Kufi Arabic", "Tahoma", sans-serif;
             text-align: center;
+            background:
+                radial-gradient(120% 90% at 80% -10%, rgba(143, 108, 255, 0.28), transparent 55%),
+                radial-gradient(100% 80% at 10% 110%, rgba(108, 140, 255, 0.22), transparent 55%),
+                var(--bg);
+            -webkit-tap-highlight-color: transparent;
         }
-        .box {
-            padding: 20px;
-            border-radius: 12px;
-            background: #1e1e1e;
-            max-width: 90vw;
+
+        .card {
+            width: 100%;
+            max-width: 420px;
+            padding: 28px 22px 24px;
+            border-radius: 26px;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), transparent 42%), var(--card);
+            border: 1px solid var(--line);
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+            animation: card-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
         }
-        .err { color: #ff6b6b; }
-        .ok { color: #6bff9e; }
+
+        @keyframes card-in {
+            from { opacity: 0; transform: translateY(14px) scale(0.985); }
+            to   { opacity: 1; transform: translateY(0)   scale(1); }
+        }
+
+        .icon {
+            width: 74px;
+            height: 74px;
+            margin: 0 auto 18px;
+            display: grid;
+            place-items: center;
+            border-radius: 24px;
+            font-size: 34px;
+            line-height: 1;
+            color: #fff;
+            background: linear-gradient(140deg, var(--accent), var(--accent-2));
+            box-shadow: 0 12px 30px rgba(108, 140, 255, 0.35);
+            position: relative;
+        }
+
+        .icon::after {
+            content: "";
+            position: absolute;
+            inset: -6px;
+            border-radius: 30px;
+            border: 1px solid rgba(108, 140, 255, 0.28);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .card[data-state="watching"] .icon::after {
+            opacity: 1;
+            animation: pulse-ring 1.6s ease-out infinite;
+        }
+
+        @keyframes pulse-ring {
+            0%   { transform: scale(0.92); opacity: 0.7; }
+            70%  { transform: scale(1.16); opacity: 0; }
+            100% { transform: scale(1.16); opacity: 0; }
+        }
+
+        h1 {
+            margin: 0 0 8px;
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: -0.2px;
+        }
+
+        p {
+            margin: 0 auto;
+            max-width: 320px;
+            color: var(--muted);
+            font-size: 13.5px;
+            line-height: 1.75;
+        }
+
+        .chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 18px;
+            padding: 8px 14px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--muted);
+            background: rgba(255, 255, 255, 0.055);
+            border: 1px solid var(--line);
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--accent);
+            box-shadow: 0 0 0 4px rgba(108, 140, 255, 0.16);
+            animation: blink 1.4s ease-in-out infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 0.35; transform: scale(0.85); }
+            50%      { opacity: 1;    transform: scale(1); }
+        }
+
+        .steps {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 22px;
+        }
+
+        .step {
+            height: 4px;
+            width: 34px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.10);
+            overflow: hidden;
+        }
+
+        .step.active::after {
+            content: "";
+            display: block;
+            height: 100%;
+            width: 45%;
+            border-radius: inherit;
+            background: linear-gradient(90deg, var(--accent), var(--accent-2));
+            animation: slide 1.2s ease-in-out infinite;
+        }
+
+        @keyframes slide {
+            0%   { transform: translateX(120%); }
+            100% { transform: translateX(-120%); }
+        }
+
+        .tip {
+            margin-top: 20px;
+            padding-top: 16px;
+            border-top: 1px solid var(--line);
+            color: var(--muted);
+            font-size: 11.5px;
+            line-height: 1.6;
+        }
+
+        .card[data-state="success"] .icon {
+            background: linear-gradient(140deg, #2fd07c, #129e64);
+            box-shadow: 0 12px 30px rgba(47, 208, 124, 0.32);
+        }
+        .card[data-state="success"] .dot { background: var(--success); box-shadow: 0 0 0 4px rgba(53, 208, 127, 0.16); }
+        .card[data-state="success"] .step.active::after { background: var(--success); animation: none; width: 100%; }
+        .card[data-state="success"] .chip { color: var(--success); }
+
+        .card[data-state="cancelled"] .icon {
+            background: linear-gradient(140deg, #ffb454, #ff8a3d);
+            box-shadow: 0 12px 30px rgba(255, 180, 84, 0.28);
+        }
+        .card[data-state="cancelled"] .dot { background: var(--warning); animation: none; box-shadow: 0 0 0 4px rgba(255, 180, 84, 0.16); }
+        .card[data-state="cancelled"] .chip { color: var(--warning); }
+
+        .card[data-state="error"] .icon {
+            background: linear-gradient(140deg, #ff7a7a, #e24b4b);
+            box-shadow: 0 12px 30px rgba(255, 107, 107, 0.28);
+        }
+        .card[data-state="error"] .dot { background: var(--danger); animation: none; box-shadow: 0 0 0 4px rgba(255, 107, 107, 0.16); }
+        .card[data-state="error"] .chip { color: var(--danger); }
+
+        @media (max-height: 560px) {
+            .icon { width: 60px; height: 60px; border-radius: 19px; font-size: 27px; margin-bottom: 14px; }
+            .card { padding: 20px 18px; }
+            .tip { display: none; }
+        }
     </style>
 </head>
 <body>
-    <div class="box">
-        <h3 id="title">جاري تجهيز الإعلان... ⏳</h3>
-        <p>شاهد الفيديو كاملاً لتحصل على التنزيلات الإضافية.</p>
-    </div>
+    <main class="card" id="card" data-state="loading">
+        <div class="icon" id="icon" aria-hidden="true">▶</div>
+        <h1 id="title">جاري تجهيز الإعلان…</h1>
+        <p id="subtitle">شاهد الفيديو كاملاً لتحصل على تنزيلات إضافية.</p>
+
+        <div class="chip" id="chip">
+            <span class="dot" id="dot"></span>
+            <span id="status">قد يستغرق لحظات</span>
+        </div>
+
+        <div class="steps" aria-hidden="true">
+            <span class="step active"></span>
+            <span class="step active"></span>
+            <span class="step"></span>
+        </div>
+
+        <div class="tip">أبقِ هذه النافذة مفتوحة حتى ينتهي الإعلان، ولا تغلقها قبل ظهور رسالة النجاح.</div>
+    </main>
 
     <script>
         // ================== الإعدادات ==================
@@ -48,11 +240,29 @@
         }
 
         const tg = window.Telegram?.WebApp;
+        const cardEl = document.getElementById("card");
         const titleEl = document.getElementById("title");
+        const subtitleEl = document.getElementById("subtitle");
+        const statusEl = document.getElementById("status");
+        const iconEl = document.getElementById("icon");
+        const steps = document.querySelectorAll(".step");
+
+        // status: "loading" | "watching" | "success" | "cancelled" | "error"
+        function setState(state, title, subtitle, status, icon) {
+            cardEl.dataset.state = state;
+            if (title != null) titleEl.textContent = title;
+            if (subtitle != null) subtitleEl.textContent = subtitle;
+            if (status != null) statusEl.textContent = status;
+            if (icon != null) iconEl.textContent = icon;
+            if (steps.length === 3) {
+                steps[0].classList.toggle("active", state !== "error");
+                steps[1].classList.toggle("active", state === "loading" || state === "watching" || state === "success");
+                steps[2].classList.toggle("active", state === "success");
+            }
+        }
 
         function fail(msg) {
-            titleEl.classList.add("err");
-            titleEl.textContent = msg;
+            setState("error", "تعذّر فتح الإعلان", msg, "أعد المحاولة من البوت", "!");
         }
 
         if (!tg) {
@@ -62,6 +272,8 @@
 
         tg.ready();
         tg.expand();
+        try { tg.setBackgroundColor("#0f1320"); } catch (e) { /* older clients */ }
+        try { tg.setHeaderColor("#0f1320"); } catch (e) { /* older clients */ }
 
         const initData = tg.initData || "";
         if (!initData) {
@@ -103,11 +315,18 @@
                 fail("لم يتم ضبط رابط سيرفر البوت (reward endpoint).");
                 return;
             }
+
+            if (status === "noads") {
+                setState("success", "تم تفعيل التعويض", "لم يتوفر إعلان الآن، وسيُضاف رصيد بديل لحسابك.", "جاري إضافة الرصيد…", "✓");
+            } else {
+                setState("success", "تم احتساب المكافأة", "أحسنت! جاري إضافة رصيد التنزيلات إلى حسابك.", "جاري إضافة الرصيد…", "✓");
+            }
+
+            // ننتظر رد السيرفر قبل الإغلاق حتى لا تُغلق النافذة والطلب لم يصل.
             try {
                 const body = new URLSearchParams();
                 body.set("initData", initData);
                 body.set("status", status === "noads" ? "noads" : "reward");
-                // ننتظر رد السيرفر قبل الإغلاق حتى لا تُغلق النافذة والطلب لم يصل.
                 const res = await fetch(REWARD_ENDPOINT, {
                     method: "POST",
                     body: body,
@@ -120,7 +339,9 @@
             } catch (e) {
                 console.warn("reward post failed", e);
             } finally {
-                tg.close();
+                setState("success", "تم احتساب المكافأة", "ستجد الرصيد في حسابك الآن. يمكنك إغلاق النافذة.", "تم بنجاح", "✓");
+                // مهلة قصيرة ليرى العضو تأكيد النجاح قبل الإغلاق.
+                setTimeout(() => { try { tg.close(); } catch (e) {} }, 900);
             }
         }
 
@@ -128,11 +349,9 @@
             // المستخدم أغلق الإعلان قبل نهايته: لا تعويض ولا مكافأة، وإبلاغه بالإلغاء.
             if (finished) return;
             finished = true;
-            titleEl.classList.remove("err");
-            titleEl.classList.add("ok");
-            titleEl.textContent = "لم يكتمل الإعلان، تم إلغاء العملية. حاول مرة أخرى.";
+            setState("cancelled", "لم يكتمل الإعلان", "أغلقته قبل النهاية، لذلك لم تُضف مكافأة. جرّب مرة أخرى.", "حاول مجدداً", "!");
             // مهلة قصيرة ليرى الرسالة ثم تُغلق النافذة.
-            setTimeout(() => { try { tg.close(); } catch (e) {} }, 1200);
+            setTimeout(() => { try { tg.close(); } catch (e) {} }, 1400);
         }
 
         // التحقق من تحميل مكتبة Adsgram (في حال تم حظر السكريبت أو فشل الاتصال)
@@ -153,6 +372,7 @@
             // (1) أول إطار ظهر على الشاشة => الإعلان بدأ فعلاً، ممنوع التعويض بعده.
             AdController.addEventListener('onStart', () => {
                 adStarted = true;
+                setState("watching", "الإعلان قيد التشغيل", "أكمل مشاهدة الفيديو حتى النهاية لتحصل على المكافأة.", "لا تغلق النافذة", "▶");
             });
 
             // (2) المستخدم أغلق الإعلان => إلغاء بلا مكافأة.
